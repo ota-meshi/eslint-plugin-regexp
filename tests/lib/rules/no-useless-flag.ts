@@ -24,6 +24,7 @@ tester.run("no-useless-flag", rule, {
         String.raw`/\x41/i`,
         `/[a-zA-Z]/i`, // in that case you should use the i flag instead of removing it
         String.raw`/\p{Ll}/iu`,
+        String.raw`/(\w)\1/i`,
 
         // m
         `/^foo/m`,
