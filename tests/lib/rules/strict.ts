@@ -23,6 +23,12 @@ tester.run("strict", rule, {
         String.raw`/\u000f/`,
         String.raw`/\x000f/`,
         "/[A--B]/v",
+        // ES2025 modifiers and duplicate named groups
+        "/a(?i:bc|de)f/",
+        "/a(?-i:b)c/i",
+        "/(?<x>a)|(?<x>b)/",
+        `new RegExp("a(?i:bc|de)f")`,
+        `new RegExp("(?<x>a)|(?<x>b)")`,
     ],
     invalid: [
         // source characters
@@ -54,5 +60,9 @@ tester.run("strict", rule, {
 
         // quantified assertions
         "/(?!a)+/",
+
+        // reported by the strict validator
+        String.raw`/[\c_]/`,
+        String.raw`/(?i:[\c_])/`,
     ],
 })
