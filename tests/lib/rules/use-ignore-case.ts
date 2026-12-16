@@ -36,6 +36,13 @@ tester.run("use-ignore-case", rule, {
 
         // partial pattern
         "/[a-zA-Z]/.source",
+
+        // backreferences ignore case with the i flag
+        String.raw`/([a-zA-Z])\1/`,
+        // ES2025
+        ...(semver.gte(ESLint.version, "9.6.0")
+            ? [String.raw`/(?:(?<foo>[aA])|(?<foo>[bB]))\k<foo>/`]
+            : []),
     ],
     invalid: [
         "/[a-zA-Z]/",
@@ -45,9 +52,6 @@ tester.run("use-ignore-case", rule, {
         String.raw`/\b0[xX][a-fA-F0-9]+\b/`,
         'RegExp("[a-zA-Z]")',
         String.raw`/[\q{a|A}]/v`,
-        // ES2025
-        ...(semver.gte(ESLint.version, "9.6.0")
-            ? [String.raw`/(?:(?<foo>[aA])|(?<foo>[bB]))\k<foo>/`]
-            : []),
+        String.raw`/(["'])[a-zA-Z]+\1/`,
     ],
 })
