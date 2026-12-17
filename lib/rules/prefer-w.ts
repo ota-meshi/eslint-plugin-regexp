@@ -162,6 +162,34 @@ export default createRule("prefer-w", {
                                         fixes.push(range.remove(fixer))
                                     }
                                 }
+
+                                // A literal dash next to a replaced element
+                                // gets new neighbours, which can turn it into
+                                // a range operator.
+                                // e.g. [a-zA-Z_ 0-9-/] -> [\w -/]
+                                //      [A-Za-z0-9-.:_]/u -> [\w-.:]/u (invalid)
+                                const elements = ccNode.elements
+                                for (let i = 1; i < elements.length - 1; i++) {
+                                    const element = elements[i]
+                                    if (
+                                        element.type !== "Character" ||
+                                        element.raw !== "-" ||
+                                        (!unexpectedElements.includes(
+                                            elements[i - 1],
+                                        ) &&
+                                            !unexpectedElements.includes(
+                                                elements[i + 1],
+                                            ))
+                                    ) {
+                                        continue
+                                    }
+                                    const range =
+                                        patternSource.getReplaceRange(element)
+                                    if (!range) {
+                                        return null
+                                    }
+                                    fixes.push(range.replace(fixer, "\\-"))
+                                }
                                 return fixes
                             },
                         })
