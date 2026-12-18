@@ -10,7 +10,7 @@ import { createRule, defineRegexpVisitor } from "../utils/index.ts"
 import { mention } from "../utils/mention.ts"
 import { isEscapeSequence, isOctalEscape } from "../utils/regex-syntax.ts"
 
-const validator = new RegExpValidator({ strict: true, ecmaVersion: 2020 })
+const validator = new RegExpValidator({ strict: true })
 
 /**
  * Check syntax error in a given pattern.
