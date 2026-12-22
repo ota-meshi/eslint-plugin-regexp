@@ -10,6 +10,7 @@ import type {
     Pattern,
     StringAlternative,
 } from "@eslint-community/regexpp/ast"
+import { JS } from "refa"
 import type { ReadonlyFlags } from "regexp-ast-analysis"
 import {
     toCache,
@@ -18,6 +19,7 @@ import {
     isEmptyBackreference,
     toUnicodeSet,
     getClosestAncestor,
+    getConsumedChars,
 } from "regexp-ast-analysis"
 import { assertNever, cachedFn } from "../util.ts"
 
@@ -143,12 +145,24 @@ export function isCaseVariant(
                     return unicodeLike && d.kind === "word"
 
                 case "Backreference": {
+                    const referenced = getReferencedGroupsFromBackreference(d)
+
+                    // With the `i` flag, a backreference ignores the case of
+                    // the captured text (e.g. `/(\w)\1/i` matches "aA"), so it
+                    // is case variant if the capturing group can capture a
+                    // character that has other case variants.
+                    if (
+                        referenced.some((resolved) =>
+                            canConsumeCaseVaryingChar(resolved, flags),
+                        )
+                    ) {
+                        return true
+                    }
+
                     // we need to check whether the associated capturing group
                     // is case variant
 
-                    const outside = getReferencedGroupsFromBackreference(
-                        d,
-                    ).filter(
+                    const outside = referenced.filter(
                         (resolved) => !hasSomeDescendant(element, resolved),
                     )
                     if (outside.length === 0) {
@@ -190,6 +204,29 @@ export function isCaseVariant(
             )
         },
     )
+}
+
+/**
+ * Returns whether the given element can consume a character that is equal to
+ * at least one other character when ignoring case.
+ */
+function canConsumeCaseVaryingChar(
+    element: CapturingGroup,
+    flags: ReadonlyFlags,
+): boolean {
+    const caseFolding = JS.getCharCaseFolding(
+        Boolean(flags.unicode || flags.unicodeSets),
+        true,
+    )
+    const { chars } = getConsumedChars(element, flags)
+    return chars.ranges.some(({ min, max }) => {
+        for (let char = min; char <= max; char++) {
+            if (caseFolding.toCharSet(char).size > 1) {
+                return true
+            }
+        }
+        return false
+    })
 }
 
 /**
