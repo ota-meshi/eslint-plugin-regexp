@@ -48,6 +48,7 @@ import noUselessRange from "./rules/no-useless-range.ts"
 import noUselessSetOperand from "./rules/no-useless-set-operand.ts"
 import noUselessStringLiteral from "./rules/no-useless-string-literal.ts"
 import noUselessTwoNumsQuantifier from "./rules/no-useless-two-nums-quantifier.ts"
+import noWholeMatchCapture from "./rules/no-whole-match-capture.ts"
 import noZeroQuantifier from "./rules/no-zero-quantifier.ts"
 import optimalLookaroundQuantifier from "./rules/optimal-lookaround-quantifier.ts"
 import optimalQuantifierConcatenation from "./rules/optimal-quantifier-concatenation.ts"
@@ -133,6 +134,7 @@ export const rules: RuleModule[] = [
     noUselessSetOperand,
     noUselessStringLiteral,
     noUselessTwoNumsQuantifier,
+    noWholeMatchCapture,
     noZeroQuantifier,
     optimalLookaroundQuantifier,
     optimalQuantifierConcatenation,
