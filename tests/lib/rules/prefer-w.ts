@@ -21,6 +21,14 @@ tester.run("prefer-w", rule, {
         String.raw`/[\da-zA-Z_#]/`,
         String.raw`/[0-9a-z_[\s&&\p{ASCII}]]/iv`,
         "/[0-9a-z_]/i",
+        "/[a-zA-Z_ 0-9-/]/",
+        "/[A-Za-z0-9-.:_]/u",
+        "/[a-zA-Z0-9_-]/",
+        "/[-a-zA-Z0-9_]/u",
+        `
+            const s = "[a-zA-Z_ 0-9-/]"
+            new RegExp(s)
+            `,
         "/[^0-9a-zA-Z_]/",
         "/[^0-9A-Z_]/i",
         `
