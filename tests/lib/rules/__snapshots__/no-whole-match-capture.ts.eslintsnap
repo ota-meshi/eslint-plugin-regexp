@@ -1,0 +1,28 @@
+# eslint-snapshot-rule-tester format: v1
+
+
+Test: no-whole-match-capture >> invalid
+Code:
+  1 | var [, matched] = foo.match(/(a)/)
+    |                              ^~~ [1]
+
+[1] This group captures the whole match. Use index 0 for match results or $& in replacements instead.
+---
+
+
+Test: no-whole-match-capture >> invalid
+Code:
+  1 | foo.replace(/(a)/, '-$1')
+    |              ^~~ [1]
+
+[1] This group captures the whole match. Use index 0 for match results or $& in replacements instead.
+---
+
+
+Test: no-whole-match-capture >> invalid
+Code:
+  1 | /(a|b)/.exec(foo)[1]
+    |  ^~~~~ [1]
+
+[1] This group captures the whole match. Use index 0 for match results or $& in replacements instead.
+---
