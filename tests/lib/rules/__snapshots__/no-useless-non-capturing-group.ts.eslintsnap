@@ -15,6 +15,18 @@ Output:
 
 Test: no-useless-non-capturing-group >> invalid
 Code:
+  1 | /x(?i:(?:ab))/.test(str)
+    |       ^~~ [1]
+
+Output:
+  1 | /x(?i:ab)/.test(str)
+
+[1] Unexpected unnecessary non-capturing group. This group can be removed without changing the behaviour of the regex.
+---
+
+
+Test: no-useless-non-capturing-group >> invalid
+Code:
   1 | /(?:abcd)/v.test(str)
     |  ^~~ [1]
 
