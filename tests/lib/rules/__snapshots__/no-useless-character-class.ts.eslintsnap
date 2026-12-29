@@ -327,6 +327,68 @@ Output:
 
 Test: no-useless-character-class >> invalid
 Code:
+  1 | /a[\-]b[\--\-]/u
+    |   ^~~~ ^~~~~~~
+    |   [1]  [2]
+
+Output:
+  1 | /a-b-/u
+
+[1] Unexpected character class with one character. Can remove brackets.
+[2] Unexpected character class with one character class range. Can remove brackets and range.
+---
+
+
+Test: no-useless-character-class >> invalid
+Code:
+  1 | /[\&] [\-] [\!] [\#] [\%] [\,] [\:] [\;] [\<] [\>] [\@] [\~]/v
+    |  ^~~~ ^~~~ ^~~~ ^~~~ ^~~~ ^~~~ ^~~~ ^~~~ ^~~~ ^~~~ ^~~~ ^~~~
+    |  [1]  [2]  [3]  [4]  [5]  [6]  [7]  [8]  [9]  [10] [11] [12]
+
+Output:
+  1 | /& - ! # % , : ; < > @ ~/v
+
+[1] Unexpected character class with one character. Can remove brackets.
+[2] Unexpected character class with one character. Can remove brackets.
+[3] Unexpected character class with one character. Can remove brackets.
+[4] Unexpected character class with one character. Can remove brackets.
+[5] Unexpected character class with one character. Can remove brackets.
+[6] Unexpected character class with one character. Can remove brackets.
+[7] Unexpected character class with one character. Can remove brackets.
+[8] Unexpected character class with one character. Can remove brackets.
+[9] Unexpected character class with one character. Can remove brackets.
+[10] Unexpected character class with one character. Can remove brackets.
+[11] Unexpected character class with one character. Can remove brackets.
+[12] Unexpected character class with one character. Can remove brackets.
+---
+
+
+Test: no-useless-character-class >> invalid
+Code:
+  1 | /[\`]/v
+    |  ^~~~ [1]
+
+Output:
+  1 | /`/v
+
+[1] Unexpected character class with one character. Can remove brackets.
+---
+
+
+Test: no-useless-character-class >> invalid
+Code:
+  1 | /[a[\-]b]/v
+    |    ^~~~ [1]
+
+Output:
+  1 | /[a\-b]/v
+
+[1] Unexpected character class with one character. Can remove brackets.
+---
+
+
+Test: no-useless-character-class >> invalid
+Code:
   1 | /[[\^]A]/v
     |   ^~~~ [1]
 

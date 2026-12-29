@@ -19,6 +19,12 @@ const ESCAPES_OUTSIDE_CHARACTER_CLASS_WITH_U = new Set([
     ...ESCAPES_OUTSIDE_CHARACTER_CLASS,
     "}",
 ])
+/**
+ * Characters that can be escaped inside a character class with the `u` flag
+ * (only `-`) or the `v` flag, but are a syntax error if they are escaped
+ * outside of it.
+ */
+const NO_ESCAPES_OUTSIDE_CHARACTER_CLASS_WITH_U = new Set("&-!#%,:;<=>@`~")
 
 export default createRule("no-useless-character-class", {
     meta: {
@@ -93,6 +99,7 @@ export default createRule("no-useless-character-class", {
                                 (index === ccNode.elements.length - 1
                                     ? getEscapedLastRawIfNeeded(element)
                                     : null) ??
+                                getUnescapedRawIfNeeded(element) ??
                                 element.raw
                             )
                         },
@@ -166,6 +173,7 @@ export default createRule("no-useless-character-class", {
                             unwrapped[0] =
                                 getEscapedFirstRawIfNeeded(element.min) ??
                                 getEscapedLastRawIfNeeded(element.min) ??
+                                getUnescapedRawIfNeeded(element.min) ??
                                 element.min.raw
                         } else if (element.type === "ClassStringDisjunction") {
                             if (!characterClassStack.length) {
@@ -281,6 +289,30 @@ export default createRule("no-useless-character-class", {
                             return `\\${firstElement.raw}`
                         }
                         return null
+                    }
+
+                    /**
+                     * Returns the raw text without the backslash, if the escape of the given element
+                     * is not allowed after character class replacement.
+                     * Otherwise, returns null.
+                     */
+                    function getUnescapedRawIfNeeded(
+                        element: CharacterClassElement,
+                    ) {
+                        if (
+                            characterClassStack.length ||
+                            !(flags.unicode || flags.unicodeSets) ||
+                            element.type !== "Character" ||
+                            element.raw[0] !== "\\"
+                        ) {
+                            return null
+                        }
+                        const char = element.raw.slice(1)
+                        return NO_ESCAPES_OUTSIDE_CHARACTER_CLASS_WITH_U.has(
+                            char,
+                        )
+                            ? char
+                            : null
                     }
 
                     /**
