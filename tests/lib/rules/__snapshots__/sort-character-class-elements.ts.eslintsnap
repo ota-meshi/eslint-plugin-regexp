@@ -233,6 +233,82 @@ Output:
 
 
 Test: sort-character-class-elements >> invalid
+Code:
+  1 | /[a0-9-_]/
+    |    ^~~ [1]
+    |       ^ [2]
+
+Output:
+  1 | /[\-0-9_a]/
+
+[1] Expected character class elements to be in ascending order. '0-9' should be before 'a'.
+[2] Expected character class elements to be in ascending order. '-' should be before 'a'.
+---
+
+
+Test: sort-character-class-elements >> invalid
+Code:
+  1 | /[$\d-_]/
+    |    ^~ [1]
+
+Output:
+  1 | /[\d$\-_]/
+
+[1] Expected character class elements to be in ascending order. '\d' should be before '$'.
+---
+
+
+Test: sort-character-class-elements >> invalid
+Code:
+  1 | /[+-\d$]/
+    |     ^~ [1]
+
+Output:
+  1 | /[\d$+\-]/
+
+[1] Expected character class elements to be in ascending order. '\d' should be before '+'.
+---
+
+
+Test: sort-character-class-elements >> invalid
+Code:
+  1 | /[\s-zA-Z]/
+    |       ^~~ [1]
+
+Output:
+  1 | /[\s\-A-Zz]/
+
+[1] Expected character class elements to be in ascending order. 'A-Z' should be before 'z'.
+---
+
+
+Test: sort-character-class-elements >> invalid
+Code:
+  1 | /[a\d--\/]/
+    |    ^~ [1]
+
+Output:
+  1 | /[\d\-\-\/a]/
+
+[1] Expected character class elements to be in ascending order. '\d' should be before 'a'.
+---
+
+
+Test: sort-character-class-elements >> invalid
+Code:
+  1 | new RegExp("[a0-9-_]")
+    |               ^~~ [1]
+    |                  ^ [2]
+
+Output:
+  1 | new RegExp("[\\-0-9_a]")
+
+[1] Expected character class elements to be in ascending order. '0-9' should be before 'a'.
+[2] Expected character class elements to be in ascending order. '-' should be before 'a'.
+---
+
+
+Test: sort-character-class-elements >> invalid
 Options:
   - order: []
 
