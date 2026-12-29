@@ -95,6 +95,11 @@ tester.run("no-useless-character-class", rule, {
             code: String.raw`/[ [.] [*] [+] [?] [\^] [=] [!] [:] [$] [\{] [\}] [\(] [\)] [\|] [\[] [\]] [\/] [\\] ]/v`,
             options: [{ ignores: [] }],
         },
+        // Escapes that are only allowed inside a character class
+        String.raw`/a[\-]b[\--\-]/u`,
+        String.raw`/[\&] [\-] [\!] [\#] [\%] [\,] [\:] [\;] [\<] [\>] [\@] [\~]/v`,
+        "/[\\`]/v",
+        String.raw`/[a[\-]b]/v`,
         String.raw`/[[\^]A]/v`,
         "/[[A]--[B]]/v",
         "/[A[&]&B]/v; /[A&&[&]]/v",
