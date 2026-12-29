@@ -183,6 +183,23 @@ export default createRule("sort-character-class-elements", {
                                         )
 
                                         yield nextRange.remove(fixer)
+
+                                        for (const dash of getDashesToEscape(
+                                            ccNode,
+                                            next,
+                                            moveTarget,
+                                        )) {
+                                            const dashRange =
+                                                patternSource.getReplaceRange(
+                                                    dash,
+                                                )
+                                            if (dashRange) {
+                                                yield dashRange.insertBefore(
+                                                    fixer,
+                                                    "\\",
+                                                )
+                                            }
+                                        }
                                     },
                                 })
                             }
@@ -271,6 +288,36 @@ export default createRule("sort-character-class-elements", {
         })
     },
 })
+
+/**
+ * Returns the elements that start with a dash that can create a range with the
+ * previous element after `node` is moved before `target`.
+ *
+ * E.g. moving `0-9` in `[a0-9-_]` would result in `[0-9a-_]`.
+ *
+ * This doesn't include `node` and `target`. See {@link escapeRaw}.
+ */
+function getDashesToEscape(
+    ccNode: CharacterClass,
+    node: CharacterClassElement,
+    target: CharacterClassElement,
+): CharacterClassElement[] {
+    const elements: CharacterClassElement[] = ccNode.elements
+    const moved = elements.filter((e) => e !== node)
+    moved.splice(moved.indexOf(target), 0, node)
+
+    return moved.filter((e, index) => {
+        if (e === node || e === target || e.raw[0] !== "-" || index === 0) {
+            return false
+        }
+        if (e.type === "Character" && index === moved.length - 1) {
+            // A dash at the end of the character class can't create a range.
+            return false
+        }
+        const prev = moved[index - 1]
+        return prev.type === "Character" || prev.type === "CharacterSet"
+    })
+}
 
 /**
  * get the escape text from the given CharacterClassElement.

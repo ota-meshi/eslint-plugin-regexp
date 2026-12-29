@@ -76,6 +76,13 @@ tester.run("sort-character-class-elements", rule, {
         "/[-$a]/u",
         String.raw`/[-_\s]+/gu`,
         "/[-_-]/u",
+        // Literal dashes must not create a range
+        "/[a0-9-_]/",
+        String.raw`/[$\d-_]/`,
+        String.raw`/[+-\d$]/`,
+        String.raw`/[\s-zA-Z]/`,
+        String.raw`/[a\d--\/]/`,
+        'new RegExp("[a0-9-_]")',
         {
             code: String.raw`const s = "[\\d\\w]"
             new RegExp(s, 'u')`,
