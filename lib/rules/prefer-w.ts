@@ -73,6 +73,15 @@ export default createRule("prefer-w", {
         }: RegExpContext): RegExpVisitor.Handlers {
             return {
                 onCharacterClassEnter(ccNode: CharacterClass) {
+                    if (flags.ignoreCase && flags.unicode) {
+                        // With both `i` and `u` flags, `\w` also matches
+                        // U+017F and U+212A through case folding, so a
+                        // character class such as `[0-9a-z_]` is not
+                        // equivalent to `\w`.
+                        // https://github.com/ota-meshi/eslint-plugin-regexp/issues/811
+                        return
+                    }
+
                     const charSet = toUnicodeSet(ccNode, flags)
 
                     let predefined: string | undefined = undefined

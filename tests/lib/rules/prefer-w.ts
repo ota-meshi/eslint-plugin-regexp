@@ -14,6 +14,9 @@ tester.run("prefer-w", rule, {
         String.raw`/[\Da-zA-Z_#]/`,
         String.raw`/\w/v`,
         String.raw`/[\Da-zA-Z_#]/v`,
+        "/[0-9A-Z_]/iu",
+        "/[0-9a-z_]/iu",
+        "/[0-9a-zA-Z_]/iu",
     ],
     invalid: [
         "/[0-9a-zA-Z_]/",
