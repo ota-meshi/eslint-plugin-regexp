@@ -3,6 +3,42 @@
 
 Test: no-useless-escape >> invalid
 Code:
+  1 | new RegExp('[\\.]')
+    |              ^~ [1]
+
+Output:
+  1 | new RegExp('[.]')
+
+[1] Unnecessary escape character '\.' (written as '\\.' in source code).
+---
+
+
+Test: no-useless-escape >> invalid
+Code:
+  1 | new RegExp("[\x5c.]")
+    |              ^~~~ [1]
+
+Output:
+  1 | new RegExp("[.]")
+
+[1] Unnecessary escape character '\.' (written as '\x5c.' in source code).
+---
+
+
+Test: no-useless-escape >> invalid
+Code:
+  1 | const source = '[\\.]'; new RegExp(source)
+    |                  ^~ [1]
+
+Output:
+  1 | const source = '[.]'; new RegExp(source)
+
+[1] Unnecessary escape character '\.' (written as '\\.' in source code).
+---
+
+
+Test: no-useless-escape >> invalid
+Code:
   1 | /\a/
     |  ^ [1]
 

@@ -80,6 +80,8 @@ export default createRule("no-useless-escape", {
         schema: [],
         messages: {
             unnecessary: "Unnecessary escape character: \\{{character}}.",
+            unnecessaryInString:
+                "Unnecessary escape character '\\{{character}}' (written as '{{source}}' in source code).",
         },
         type: "suggestion", // "problem",
     },
@@ -88,6 +90,7 @@ export default createRule("no-useless-escape", {
             node,
             flags,
             pattern,
+            patternSource,
             getRegexpLocation,
             fixReplaceNode,
         }: RegExpContext): RegExpVisitor.Handlers {
@@ -97,12 +100,20 @@ export default createRule("no-useless-escape", {
                 character: string,
                 fix: boolean,
             ) {
+                const range = patternSource.getReplaceRange(cNode)?.range
+                const source = range
+                    ? context.sourceCode.text.slice(...range)
+                    : cNode.raw
                 context.report({
                     node,
                     loc: getRegexpLocation(cNode, [offset, offset + 1]),
-                    messageId: "unnecessary",
+                    messageId:
+                        source === cNode.raw
+                            ? "unnecessary"
+                            : "unnecessaryInString",
                     data: {
                         character,
+                        source,
                     },
                     fix: fix ? fixReplaceNode(cNode, character) : null,
                 })

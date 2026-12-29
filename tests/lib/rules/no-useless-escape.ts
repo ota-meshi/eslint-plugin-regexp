@@ -121,6 +121,9 @@ tester.run("no-useless-escape", rule, {
         String.raw`/[\^]/v`,
     ],
     invalid: [
+        String.raw`new RegExp('[\\.]')`,
+        String.raw`new RegExp("[\x5c.]")`,
+        String.raw`const source = '[\\.]'; new RegExp(source)`,
         String.raw`/\a/`,
         String.raw`/\x7/`,
         String.raw`/\u41/`,
