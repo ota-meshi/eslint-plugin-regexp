@@ -227,3 +227,25 @@ Output:
 
 [1] Assertion are not allowed to be quantified directly.
 ---
+
+
+Test: strict >> invalid
+Code:
+  1 | /[\c_]/
+    | ^~~~~~~ [1]
+
+Output: unchanged
+
+[1] Invalid regular expression: /[\c_]/: Invalid escape.
+---
+
+
+Test: strict >> invalid
+Code:
+  1 | /(?i:[\c_])/
+    | ^~~~~~~~~~~~ [1]
+
+Output: unchanged
+
+[1] Invalid regular expression: /(?i:[\c_])/: Invalid escape.
+---
