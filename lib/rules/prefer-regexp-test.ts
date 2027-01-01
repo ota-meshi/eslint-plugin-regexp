@@ -9,6 +9,7 @@ import { createRule } from "../utils/index.ts"
 import { createTypeTracker } from "../utils/type-tracker/index.ts"
 import {
     hasSideEffect,
+    isParenthesized,
     isOpeningParenToken,
 } from "@eslint-community/eslint-utils"
 
@@ -90,12 +91,30 @@ export default createRule("prefer-regexp-test", {
                                 openParen.range[1],
                                 closeParen.range[0],
                             ]
-                            const stringText = sourceCode.text.slice(
+                            let stringText = sourceCode.text.slice(
                                 ...stringRange,
                             )
-                            const regexpText = sourceCode.text.slice(
+                            let regexpText = sourceCode.text.slice(
                                 ...regexpRange,
                             )
+                            if (
+                                memberExpr.object.type === "SequenceExpression"
+                            ) {
+                                stringText = `(${stringText})`
+                            }
+                            // Parentheses around the old receiver stay in place.
+                            if (
+                                ![
+                                    "Identifier",
+                                    "Literal",
+                                    "MemberExpression",
+                                    "ThisExpression",
+                                ].includes(arg.type) &&
+                                !isParenthesized(arg, sourceCode) &&
+                                !isParenthesized(memberExpr.object, sourceCode)
+                            ) {
+                                regexpText = `(${regexpText})`
+                            }
                             const convertedComparison =
                                 node.parent.type === "BinaryExpression" &&
                                 isComparisonToNull(node.parent)
