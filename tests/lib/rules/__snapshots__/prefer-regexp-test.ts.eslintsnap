@@ -266,3 +266,57 @@ Output:
 [3] Use the `RegExp#test()` method instead of `String#match`, if you need a boolean.
 [4] Use the `RegExp#test()` method instead of `String#match`, if you need a boolean.
 ---
+
+
+Test: prefer-regexp-test >> invalid
+Code:
+  1 |
+  2 |             const flag = true;
+  3 |             if ("z".match(flag ? /a/ : /b/)) {}
+    |                 ^~~~~~~~~~~~~~~~~~~~~~~~~~~ [1]
+  4 |             if ("z".match(/a/ || /b/)) {}
+    |                 ^~~~~~~~~~~~~~~~~~~~~ [2]
+  5 |             if ("z".match(/a/ ?? /b/)) {}
+    |                 ^~~~~~~~~~~~~~~~~~~~~ [3]
+  6 |             if ((0, "a").match(/a/)) {}
+    |                 ^~~~~~~~~~~~~~~~~~~ [4]
+  7 |             if ("z".match((/a/ || /b/))) {}
+    |                 ^~~~~~~~~~~~~~~~~~~~~~~ [5]
+
+Output:
+  1 |
+  2 |             const flag = true;
+  3 |             if ((flag ? /a/ : /b/).test("z")) {}
+  4 |             if ((/a/ || /b/).test("z")) {}
+  5 |             if ((/a/ ?? /b/).test("z")) {}
+  6 |             if ((/a/).test((0, "a"))) {}
+  7 |             if ((/a/ || /b/).test("z")) {}
+
+[1] Use the `RegExp#test()` method instead of `String#match`, if you need a boolean.
+[2] Use the `RegExp#test()` method instead of `String#match`, if you need a boolean.
+[3] Use the `RegExp#test()` method instead of `String#match`, if you need a boolean.
+[4] Use the `RegExp#test()` method instead of `String#match`, if you need a boolean.
+[5] Use the `RegExp#test()` method instead of `String#match`, if you need a boolean.
+---
+
+
+Test: prefer-regexp-test >> invalid
+LanguageOptions: unable to serialize
+
+Code:
+  1 |
+  2 |             const r = /a/;
+  3 |             if ("z".match(r as RegExp)) {}
+    |                 ^~~~~~~~~~~~~~~~~~~~~~ [1]
+  4 |             if ("z".match(r satisfies RegExp)) {}
+    |                 ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~ [2]
+
+Output:
+  1 |
+  2 |             const r = /a/;
+  3 |             if ((r as RegExp).test("z")) {}
+  4 |             if ((r satisfies RegExp).test("z")) {}
+
+[1] Use the `RegExp#test()` method instead of `String#match`, if you need a boolean.
+[2] Use the `RegExp#test()` method instead of `String#match`, if you need a boolean.
+---

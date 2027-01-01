@@ -1,3 +1,4 @@
+import * as tsParser from "@typescript-eslint/parser"
 import { SnapshotRuleTester } from "eslint-snapshot-rule-tester"
 import rule from "../../../lib/rules/prefer-regexp-test.ts"
 
@@ -122,5 +123,19 @@ tester.run("prefer-regexp-test", rule, {
         const c = text.match(pattern) === /** Comment */ null;
         const d = (text.match(pattern)) !== null;
             `,
+        `
+            const flag = true;
+            if ("z".match(flag ? /a/ : /b/)) {}
+            if ("z".match(/a/ || /b/)) {}
+            if ("z".match(/a/ ?? /b/)) {}
+            if ((0, "a").match(/a/)) {}
+            if ("z".match((/a/ || /b/))) {}`,
+        {
+            code: `
+            const r = /a/;
+            if ("z".match(r as RegExp)) {}
+            if ("z".match(r satisfies RegExp)) {}`,
+            languageOptions: { parser: tsParser },
+        },
     ],
 })
