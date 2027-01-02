@@ -3,6 +3,55 @@
 
 Test: no-control-character >> invalid
 Code:
+  1 | /\x001/u
+    |  ^~~~ [1]
+
+[1] Unexpected control character '\x00' (U+0000).
+---
+
+
+Test: no-control-character >> invalid
+Code:
+  1 | /\x000/
+    |  ^~~~ [1]
+
+[1] Unexpected control character '\x00' (U+0000).
+---
+
+
+Test: no-control-character >> invalid
+Code:
+  1 | /[\x009]/v
+    |   ^~~~ [1]
+
+[1] Unexpected control character '\x00' (U+0000).
+---
+
+
+Test: no-control-character >> invalid
+Code:
+  1 | RegExp("\\x001")
+    |         ^~~~~ [1]
+
+[1] Unexpected control character '\x00' (U+0000).
+---
+
+
+Test: no-control-character >> invalid
+Code:
+  1 | /\x00\x31/
+    |  ^~~~ [1]
+
+[1] Unexpected control character '\x00' (U+0000).
+    Suggestions:
+      - Use '\0' instead.
+        Output:
+          1 | /\0\x31/
+---
+
+
+Test: no-control-character >> invalid
+Code:
   1 | /\x1f/
     |  ^~~~ [1]
 

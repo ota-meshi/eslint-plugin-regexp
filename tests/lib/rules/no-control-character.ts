@@ -21,6 +21,11 @@ tester.run("no-control-character", rule, {
         String.raw`new RegExp('\\n')`,
     ],
     invalid: [
+        String.raw`/\x001/u`,
+        String.raw`/\x000/`,
+        String.raw`/[\x009]/v`,
+        String.raw`RegExp("\\x001")`,
+        String.raw`/\x00\x31/`,
         String.raw`/\x1f/`,
         String.raw`/\\\x1f\\x1e/`,
         String.raw`/\\\x1fFOO\\x00/`,

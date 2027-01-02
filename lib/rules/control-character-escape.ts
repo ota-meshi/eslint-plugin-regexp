@@ -2,25 +2,9 @@ import type { RegExpVisitor } from "@eslint-community/regexpp/visitor"
 import type { PatternRange } from "../utils/ast-utils/pattern-source.ts"
 import { isRegexpLiteral } from "../utils/ast-utils/utils.ts"
 import type { RegExpContext } from "../utils/index.ts"
-import {
-    CP_VT,
-    CP_CR,
-    CP_FF,
-    CP_LF,
-    CP_TAB,
-    createRule,
-    defineRegexpVisitor,
-} from "../utils/index.ts"
+import { createRule, defineRegexpVisitor } from "../utils/index.ts"
 import { mentionChar } from "../utils/mention.ts"
-
-const CONTROL_CHARS = new Map<number, string>([
-    [0, "\\0"],
-    [CP_TAB, "\\t"],
-    [CP_LF, "\\n"],
-    [CP_VT, "\\v"],
-    [CP_FF, "\\f"],
-    [CP_CR, "\\r"],
-])
+import { getControlCharacterEscape } from "../utils/regex-syntax.ts"
 
 /**
  * Returns whether the regex is represented by a RegExp literal in source code
@@ -70,9 +54,11 @@ export default createRule("control-character-escape", {
                         return
                     }
 
-                    const expectedRaw = CONTROL_CHARS.get(cNode.value)
+                    const expectedRaw = getControlCharacterEscape(
+                        cNode,
+                        regexpContext.pattern,
+                    )
                     if (expectedRaw === undefined) {
-                        // not a known control character
                         return
                     }
                     if (cNode.raw === expectedRaw) {

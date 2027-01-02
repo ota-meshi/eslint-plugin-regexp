@@ -15,6 +15,18 @@ Output:
 
 Test: control-character-escape >> invalid
 Code:
+  1 | /\x00\x31/
+    |  ^~~~ [1]
+
+Output:
+  1 | /\0\x31/
+
+[1] Unexpected control character escape '\x00' (U+0000). Use '\0' instead.
+---
+
+
+Test: control-character-escape >> invalid
+Code:
   1 | /\x0a/
     |  ^~~~ [1]
 
