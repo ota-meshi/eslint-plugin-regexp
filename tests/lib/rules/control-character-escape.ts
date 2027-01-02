@@ -11,6 +11,10 @@ const tester = new SnapshotRuleTester({
 tester.run("control-character-escape", rule, {
     valid: [
         String.raw`/\0\t\n\v\f\r/`,
+        String.raw`/\x001/u`,
+        String.raw`/\x000/`,
+        String.raw`/[\x009]/v`,
+        String.raw`RegExp("\\x001")`,
         String.raw`RegExp(/\0\t\n\v\f\r/, "i")`,
         String.raw`RegExp("\0\t\n\v\f\r", "i")`,
         String.raw`RegExp("\\0\\t\\n\\v\\f\\r", "i")`,
@@ -20,6 +24,7 @@ tester.run("control-character-escape", rule, {
     ],
     invalid: [
         String.raw`/\x00/`,
+        String.raw`/\x00\x31/`,
         String.raw`/\x0a/`,
         String.raw`/\cJ/`,
         String.raw`/\u{a}/u`,

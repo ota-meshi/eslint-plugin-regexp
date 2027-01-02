@@ -1,4 +1,6 @@
+import type { Character } from "@eslint-community/regexpp/ast"
 import type { ReadonlyFlags } from "regexp-ast-analysis"
+import { CP_TAB, CP_LF, CP_VT, CP_FF, CP_CR } from "./unicode.ts"
 import { toCodePoints } from "./util.ts"
 
 const RESERVED_DOUBLE_PUNCTUATORS = "&!#$%*+,.:;<=>?@^`~-"
@@ -20,6 +22,29 @@ export const RESERVED_DOUBLE_PUNCTUATOR_CP: ReadonlySet<number> = new Set(
 
 export const RESERVED_DOUBLE_PUNCTUATOR_PATTERN =
     /&&|!!|##|\$\$|%%|\*\*|\+\+|,,|\.\.|::|;;|<<|==|>>|\?\?|@@|\^\^|``|~~|--/u
+
+const CONTROL_CHARS = new Map<number, string>([
+    [0, "\\0"],
+    [CP_TAB, "\\t"],
+    [CP_LF, "\\n"],
+    [CP_VT, "\\v"],
+    [CP_FF, "\\f"],
+    [CP_CR, "\\r"],
+])
+
+/**
+ * Returns the short escape that can replace the given control character.
+ */
+export function getControlCharacterEscape(
+    char: Character,
+    pattern: string,
+): string | undefined {
+    // A digit after \0 can form an octal escape and is invalid in Unicode mode.
+    if (char.value === 0 && /\d/u.test(pattern[char.end])) {
+        return undefined
+    }
+    return CONTROL_CHARS.get(char.value)
+}
 
 /**
  * Returns whether the given raw of a character literal is an octal escape

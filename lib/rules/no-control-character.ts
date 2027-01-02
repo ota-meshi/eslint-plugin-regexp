@@ -4,16 +4,7 @@ import type { Rule } from "eslint"
 import type { RegExpContext } from "../utils/index.ts"
 import { createRule, defineRegexpVisitor } from "../utils/index.ts"
 import { mentionChar, mention } from "../utils/mention.ts"
-import { CP_TAB, CP_LF, CP_VT, CP_FF, CP_CR } from "../utils/unicode.ts"
-
-const CONTROL_CHARS = new Map<number, string>([
-    [0, "\\0"],
-    [CP_TAB, "\\t"],
-    [CP_LF, "\\n"],
-    [CP_VT, "\\v"],
-    [CP_FF, "\\f"],
-    [CP_CR, "\\r"],
-])
+import { getControlCharacterEscape } from "../utils/regex-syntax.ts"
 
 const ALLOWED_CONTROL_CHARS = /^\\[0fnrtv]$/u
 
@@ -88,7 +79,10 @@ export default createRule("no-control-character", {
                     if (cNode.value <= 0x1f && isBadEscape(cNode)) {
                         const suggest: Rule.SuggestionReportDescriptor[] = []
 
-                        const allowedEscape = CONTROL_CHARS.get(cNode.value)
+                        const allowedEscape = getControlCharacterEscape(
+                            cNode,
+                            regexpContext.pattern,
+                        )
                         if (allowedEscape !== undefined) {
                             suggest.push({
                                 messageId: "escape",
