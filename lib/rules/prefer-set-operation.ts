@@ -1,5 +1,6 @@
 import type {
     Alternative,
+    AnyCharacterSet,
     Character,
     CharacterClass,
     CharacterSet,
@@ -13,12 +14,16 @@ import type { RegExpContext } from "../utils/index.ts"
 import { createRule, defineRegexpVisitor } from "../utils/index.ts"
 
 type CharElement =
-    Character | CharacterSet | CharacterClass | ExpressionCharacterClass
+    | Character
+    | Exclude<CharacterSet, AnyCharacterSet>
+    | CharacterClass
+    | ExpressionCharacterClass
 
 function isCharElement(node: Node): node is CharElement {
     return (
         node.type === "Character" ||
-        node.type === "CharacterSet" ||
+        // `.` is a literal dot inside character classes, so it can't be an operand
+        (node.type === "CharacterSet" && node.kind !== "any") ||
         node.type === "CharacterClass" ||
         node.type === "ExpressionCharacterClass"
     )
