@@ -15,6 +15,13 @@ tester.run("prefer-set-operation", rule, {
         String.raw`/a\b/v`,
         String.raw`/(?!a)\w/`,
         String.raw`/(?!a)\w/u`,
+
+        // `.` is a literal dot inside character classes
+        "/(?!a)./v",
+        "/(?!a)./sv",
+        "/.(?<=a)/v",
+        "/(?!.)a/v",
+        "/a(?<=.)/v",
     ],
     invalid: [String.raw`/(?!a)\w/v`, String.raw`/\w(?<=\d)/v`, "/(?!-)&/v"],
 })
