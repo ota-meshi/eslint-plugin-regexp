@@ -15,7 +15,7 @@ const readme = fs
         () =>
             `<!--REMOVED_RULES_START-->
 
-${getRemovedTable({ headerLevel: 3 })}
+${getRemovedTable({ headerLevel: 3, ruleDocDir: "./docs/rules/" })}
 
 <!--REMOVED_RULES_END-->`,
     )
