@@ -48,7 +48,11 @@ export const removedRules: RemovedRule[] = [
     },
 ]
 
-export function getRemovedTable(options: { headerLevel: number }): string {
+export function getRemovedTable(options: {
+    headerLevel: number
+    ruleDocDir?: string
+}): string {
+    const ruleDocDir = options.ruleDocDir ?? "./"
     return `
 ${"#".repeat(options.headerLevel)} Removed
 
@@ -60,7 +64,7 @@ ${removedRules
     .map((rule) => {
         const replacement =
             rule.replacedBy
-                .map((name) => `[regexp/${name}](./${name}.md)`)
+                .map((name) => `[regexp/${name}](${ruleDocDir}${name}.md)`)
                 .join(", ") || "(no replacement)"
         return `| [${rule.ruleName}](${rule.latestDocUrl}) | ${replacement} | ${rule.removedInVersion} |`
     })
